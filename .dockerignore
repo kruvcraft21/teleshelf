@@ -272,3 +272,6 @@ letsencrypt/
 *.sql
 
 .env*
+
+# Downloaded in the Dockerfile; local copies must not affect the image.
+/static/pdfjs/

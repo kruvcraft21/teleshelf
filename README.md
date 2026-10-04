@@ -17,7 +17,6 @@ The project is a single Python application that runs both the Telegram bot and t
 
 - Docker Engine and Docker Compose v2 (recommended);
 - a public HTTPS domain that routes to port `8000` of the application;
-- a local PDF.js distribution in `static/pdfjs` (it is not committed to Git; see below);
 - a Telegram bot created with [@BotFather](https://t.me/BotFather);
 - a Telegram application `api_id` and `api_hash` from [my.telegram.org](https://my.telegram.org/apps);
 - a Telegram supergroup with forum topics enabled.
@@ -26,9 +25,9 @@ The bot must be made an administrator of the forum group. It needs access to mes
 
 ## PDF.js
 
-The web reader uses the static [Mozilla PDF.js 6.1.200](https://github.com/mozilla/pdf.js/releases/tag/v6.1.200) distribution. The `/static/pdfjs` directory is deliberately ignored by Git, so download it **before** building the Docker image or starting the application.
+The web reader uses the static [Mozilla PDF.js 6.1.200](https://github.com/mozilla/pdf.js/releases/tag/v6.1.200) distribution. The Dockerfile downloads and unpacks this version during the image build; no separate download is needed for Docker deployment. The local `static/pdfjs` directory is ignored by Git and Docker.
 
-Download and unpack the distribution into `static/pdfjs`:
+For local development without Docker, download and unpack the distribution into `static/pdfjs`:
 
 ```bash
 mkdir -p static/pdfjs
@@ -40,7 +39,7 @@ test -f static/pdfjs/web/viewer.html
 
 The resulting directory must contain at least `static/pdfjs/web/viewer.html` and `static/pdfjs/build/`. FastAPI serves these assets at `/pdfjs`, and the client loads `/pdfjs/web/viewer.html` in an iframe.
 
-The version is pinned to keep builds reproducible. When upgrading PDF.js, update this README and verify that a PDF opens correctly in Telegram Web Apps.
+When upgrading PDF.js, update `PDFJS_VERSION` in the Dockerfile and the local development instructions here, then verify that a PDF opens correctly in Telegram Web Apps.
 
 ## Quick start with Docker
 
@@ -51,14 +50,13 @@ The version is pinned to keep builds reproducible. When upgrading PDF.js, update
    ```
 
 2. Set `API_DOMAIN` to the public reader URL, including the scheme, for example `https://reader.example.com/`. The bot sends this URL to users.
-3. Install PDF.js as described above.
-4. Build and start the services:
+3. Build and start the services (the image build downloads PDF.js automatically):
 
    ```bash
    docker compose --env-file .env.docker --profile bot up -d --build
    ```
 
-5. Check the services and application logs:
+4. Check the services and application logs:
 
    ```bash
    docker compose --profile bot ps
@@ -112,7 +110,7 @@ Never commit environment files or secrets. The local application reads `.env`; D
 
 ## Local development
 
-Start PostgreSQL and Redis by any preferred method, then create `.env` from the template and fill in the secrets. The template already uses `localhost` for the local database and Redis hosts.
+Start PostgreSQL and Redis by any preferred method, install PDF.js as described above, then create `.env` from the template and fill in the secrets. The template already uses `localhost` for the local database and Redis hosts.
 
 ```bash
 cp .env.example .env
