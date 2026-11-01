@@ -131,7 +131,7 @@ async def choose_file(
         session = await session_manager.create(file_id, callback_query.from_user.id)
         document_url = URL(config.api.api_domain).update_query(session_id=session)
         await callback_query.message.edit_text(
-            f"Вот ваш документ: {file_name}",
+            f"Вот ваш документ: {file_name} из коллекции {topic_name}",
             reply_markup=document_keyboard(document_url, 1),
         )
     else:
