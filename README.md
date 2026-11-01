@@ -4,6 +4,8 @@ TeleShelf indexes documents from Telegram forum topics and gives chat members a 
 
 The project is a single Python application that runs both the Telegram bot and the FastAPI reader service. PostgreSQL stores the catalogue and persistent reading positions; Redis stores reader sessions and temporary state.
 
+Hydrogram uses TgCrypto to process Telegram traffic. TgCrypto is installed from `requirements.txt`; on Python 3.12 it may need a C compiler during installation. The Docker image installs the compiler only for the build step.
+
 ## Features
 
 - indexes documents from Telegram forum topics;
