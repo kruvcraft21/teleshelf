@@ -22,14 +22,17 @@ RUN groupadd --system app \
     && useradd --system --gid app --create-home app
 
 COPY requirements.txt ./
-RUN pip install \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && pip install \
     --no-cache-dir \
     --disable-pip-version-check \
-    -r requirements.txt
+    -r requirements.txt \
+    && apt-get purge -y --auto-remove build-essential \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY --chown=app:app . .
 COPY --from=pdfjs --chown=app:app /pdfjs/ /app/static/pdfjs/
-RUN chown -R app:app /app
 USER app
 
 EXPOSE 8000

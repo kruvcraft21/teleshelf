@@ -1,5 +1,6 @@
 aiogram==3.30.0
 hydrogram==0.2.0
+tgcrypto==1.2.5
 fastapi[standard]==0.141.1
 apscheduler==3.11.3
 sqlalchemy==2.0.51
