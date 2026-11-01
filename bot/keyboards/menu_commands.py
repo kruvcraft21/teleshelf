@@ -35,7 +35,15 @@ async def set_menu_commands(bot: Bot):
             description="Обновить документы (Работает только в форумах)",
         ),
     ]
-    user_is_success = await bot.set_my_commands(user_commands, scope=BotCommandScopeAllPrivateChats())
-    logger.info(f"Set menu commands for users: {user_commands}, success: {user_is_success}")
-    group_us_success = await bot.set_my_commands(group_commands, scope=BotCommandScopeAllGroupChats())
-    logger.info(f"Set menu commands for groups: {group_commands}, success: {group_us_success}")
+    user_is_success = await bot.set_my_commands(
+        user_commands, scope=BotCommandScopeAllPrivateChats()
+    )
+    logger.info(
+        f"Set menu commands for users: {user_commands}, success: {user_is_success}"
+    )
+    group_us_success = await bot.set_my_commands(
+        group_commands, scope=BotCommandScopeAllGroupChats()
+    )
+    logger.info(
+        f"Set menu commands for groups: {group_commands}, success: {group_us_success}"
+    )
