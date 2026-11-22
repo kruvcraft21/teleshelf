@@ -11,7 +11,7 @@ RUN apk add --no-cache ca-certificates curl unzip \
     && test -f /pdfjs/web/viewer.html \
     && test -f /pdfjs/build/pdf.mjs
 
-FROM python:3.12-slim
+FROM python:3.13-slim
 
 WORKDIR /app
 
