@@ -4,7 +4,7 @@ TeleShelf indexes documents from Telegram forum topics and gives chat members a 
 
 The project is a single Python application that runs both the Telegram bot and the FastAPI reader service. PostgreSQL stores the catalogue and persistent reading positions; Redis stores reader sessions and temporary state.
 
-Hydrogram uses TgCrypto to process Telegram traffic. TgCrypto is installed from `requirements.txt`; on Python 3.12 it may need a C compiler during installation. The Docker image installs the compiler only for the build step.
+Hydrogram uses TgCrypto to process Telegram traffic. TgCrypto is installed from `requirements.txt`; on Python 3.13 it may need a C compiler during installation. The Docker image installs the compiler only for the build step.
 
 ## Features
 
@@ -48,14 +48,15 @@ When upgrading PDF.js, update `PDFJS_VERSION` in the Dockerfile and the local de
 1. Copy the environment template and replace every placeholder secret. Set `POSTGRES_HOST=db` and `REDIS_HOST=redis` for containers.
 
    ```bash
-   cp .env.example .env.docker
+   cp .env.example .env
    ```
 
 2. Set `API_DOMAIN` to the public reader URL, including the scheme, for example `https://reader.example.com/`. The bot sends this URL to users.
-3. Build and start the services (the image build downloads PDF.js automatically):
+3. Pull the configured images and start the services (the application image already includes PDF.js):
 
    ```bash
-   docker compose --env-file .env.docker --profile bot up -d --build
+   docker compose --profile bot pull
+   docker compose --profile bot up -d
    ```
 
 4. Check the services and application logs:
@@ -108,7 +109,7 @@ It is available at `http://localhost:8080`.
 | `LOG_LEVEL` | Python logging level | — |
 | `LOG_FORMAT` | Python logging format | — |
 
-Never commit environment files or secrets. The local application reads `.env`; Docker Compose passes application settings from `.env.docker`.
+Never commit environment files or secrets. Both the local application and Docker Compose read settings from `.env`.
 
 ## Local development
 
@@ -116,7 +117,7 @@ Start PostgreSQL and Redis by any preferred method, install PDF.js as described 
 
 ```bash
 cp .env.example .env
-python3.12 -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 alembic upgrade head
