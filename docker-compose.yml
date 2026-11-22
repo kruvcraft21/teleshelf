@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:18.4-trixie
+    image: postgres:19.0-trixie
     restart: always
     volumes:
       - ./postgres_debug:/var/lib/postgresql:z
@@ -25,7 +25,7 @@ services:
       - "8080:8080"
 
   redis:
-    image: redis:8.8.0-trixie
+    image: redis:8.10.0-trixie
     restart: always
     volumes:
       - ./redis_data:/data:z
@@ -33,22 +33,23 @@ services:
       - "127.0.0.1:${REDIS_PORT}:6379"
 
   migration:
-    image: reader_bot:latest
+    image: kruvcraft/teleshelf:1.1.1
     profiles:
       - bot
+      - prod
     restart: "no"
     depends_on:
       db:
         condition: service_healthy
     env_file:
-      - .env.docker
+      - .env
     command: ["alembic", "upgrade", "head"]
 
   app:
     profiles:
       - bot
-    image: reader_bot:latest
-    build: .
+      - prod
+    image: kruvcraft/teleshelf:1.1.1
     restart: always
     depends_on:
       db:
@@ -56,13 +57,13 @@ services:
       migration:
         condition: service_completed_successfully
     env_file:
-      - .env.docker
+      - .env
     ports:
       - "127.0.0.1:8000:8000"
 
   npm:
     profiles:
-      - bot
+      - prod
     image: 'jc21/nginx-proxy-manager:2.15.1'
     restart: unless-stopped
     ports:
