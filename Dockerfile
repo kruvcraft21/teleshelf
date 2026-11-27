@@ -13,13 +13,14 @@ RUN apk add --no-cache ca-certificates curl unzip \
 
 FROM python:3.13-slim
 
-WORKDIR /app
-
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 RUN groupadd --system app \
-    && useradd --system --gid app --create-home app
+    && useradd --system --gid app --create-home app \
+    && install -d -o app -g app /app
+
+WORKDIR /app
 
 COPY requirements.txt ./
 RUN apt-get update \
