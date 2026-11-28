@@ -136,10 +136,11 @@
     ) !important;
 }
 
-
+/* Narrow screens: let controls scroll horizontally inside the same panel. */
 @media all and (max-width: 900px) {
     #toolbarContainer {
-        width: calc(100% - 2 * var(--bottom-toolbar-inline-margin));
+        /* Use the controls' intrinsic width, capped by the viewport. */
+        width: max-content;
     }
 
     #toolbarContainer #toolbarViewer {
