@@ -103,7 +103,7 @@
     min-width: 0;
 }
 
-#toolbarContainer #toolbarViewerLeft {
+#toolbarContainer #toolbarViewer #toolbarViewerLeft {
     margin-inline-start: 0;
 }
 
@@ -147,20 +147,34 @@
 
 /* Narrow screens: let controls scroll horizontally inside the same panel. */
 @media all and (max-width: 900px) {
-    #toolbarContainer {
-        /* Use the controls' intrinsic width, capped by the viewport. */
-        width: max-content;
-    }
-
     #toolbarContainer #toolbarViewer {
-        width: 100%;
         justify-content: flex-start;
         overflow-x: auto;
         overflow-y: hidden;
         scrollbar-width: none;
     }
 
+    #toolbarContainer #toolbarViewer #toolbarViewerLeft {
+        margin-inline-start: auto;
+    }
+
+    #toolbarContainer #toolbarViewer #toolbarViewerRight {
+        margin-inline-end: auto;
+    }
+
     #toolbarContainer #toolbarViewer::-webkit-scrollbar {
         display: none;
+    }
+}
+
+/* PDF.js hides the scale dropdown at this breakpoint; keep a full-width
+   touch target for the remaining controls on compact phones. */
+@media all and (max-width: 560px) {
+    #toolbarContainer {
+        width: calc(100% - 2 * var(--bottom-toolbar-inline-margin));
+    }
+
+    #toolbarContainer #toolbarViewer {
+        width: 100%;
     }
 }
