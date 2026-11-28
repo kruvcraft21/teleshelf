@@ -1,6 +1,6 @@
 FROM alpine:3.22 AS pdfjs
 
-ARG PDFJS_VERSION=6.1.200
+ARG PDFJS_VERSION=6.5.438
 
 RUN apk add --no-cache ca-certificates curl unzip \
     && curl -fL --retry 3 \

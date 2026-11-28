@@ -27,15 +27,15 @@ The bot must be made an administrator of the forum group. It needs access to mes
 
 ## PDF.js
 
-The web reader uses the static [Mozilla PDF.js 6.1.200](https://github.com/mozilla/pdf.js/releases/tag/v6.1.200) distribution. The Dockerfile downloads and unpacks this version during the image build; no separate download is needed for Docker deployment. The local `static/pdfjs` directory is ignored by Git and Docker.
+The web reader uses the static [Mozilla PDF.js 6.5.438](https://github.com/mozilla/pdf.js/releases/tag/v6.5.438) distribution. The Dockerfile downloads and unpacks this version during the image build; no separate download is needed for Docker deployment. The local `static/pdfjs` directory is ignored by Git and Docker.
 
 For local development without Docker, download and unpack the distribution into `static/pdfjs`:
 
 ```bash
 mkdir -p static/pdfjs
-curl -fL -o /tmp/pdfjs-6.1.200-dist.zip \
-  https://github.com/mozilla/pdf.js/releases/download/v6.1.200/pdfjs-6.1.200-dist.zip
-unzip -q /tmp/pdfjs-6.1.200-dist.zip -d static/pdfjs
+curl -fL -o /tmp/pdfjs-6.5.438-dist.zip \
+  https://github.com/mozilla/pdf.js/releases/download/v6.5.438/pdfjs-6.5.438-dist.zip
+unzip -q /tmp/pdfjs-6.5.438-dist.zip -d static/pdfjs
 test -f static/pdfjs/web/viewer.html
 ```
 
