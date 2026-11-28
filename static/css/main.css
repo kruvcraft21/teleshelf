@@ -1,7 +1,20 @@
-html, body {
+:root {
+    --reader-bg-color: #111;
+    --reader-frame-bg-color: white;
+    --reader-status-bg-color: #1f1f1f;
+    --reader-status-text-color: white;
+    --reader-status-border-color: rgb(255 255 255 / 0.06);
+    --reader-success-color: #4ade80;
+    --reader-status-height: 52px;
+    --reader-transition-duration: 240ms;
+    --reader-reveal-duration: 120ms;
+}
+
+html,
+body {
     margin: 0;
     height: 100%;
     overflow: hidden;
-    background: #111;
+    background: var(--reader-bg-color);
     font-family: -apple-system, BlinkMacSystemFont, sans-serif;
 }

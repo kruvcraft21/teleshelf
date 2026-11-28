@@ -1,16 +1,41 @@
+/* This stylesheet runs inside the PDF.js iframe, with its own root variables. */
 :root {
+    /* PDF.js sizing. */
     --toolbar-height: 48px;
     --icon-size: 22px;
     --toolbar-vertical-padding: 5px;
     --toolbar-horizontal-padding: 8px;
+
+    /* Floating toolbar layout. */
     --bottom-toolbar-offset: 16px;
     --bottom-toolbar-inline-margin: 12px;
     --bottom-toolbar-radius: 14px;
+    --toolbar-controls-gap: 6px;
+    --toolbar-menu-gap: 12px;
+    --toolbar-menu-top-gap: 12px;
+    /* Existing clearance for menu padding and borders. */
+    --toolbar-menu-clearance: 38px;
+
+    /* Glass theme and PDF.js toolbar decoration. */
     --toolbar-glass-bg-color: rgb(249 249 250 / 0.62);
     --toolbar-glass-border-color: rgb(255 255 255 / 0.72);
     --toolbar-glass-shadow-color: rgb(0 0 0 / 0.28);
     --toolbar-glass-blur: 24px;
-    /* --toolbar-bg-color: #e74c3c !important; */
+    --toolbar-glass-saturation: 1.35;
+    --toolbar-glass-highlight-color: rgb(255 255 255 / 0.38);
+    --toolbar-box-shadow:
+        0 12px 36px var(--toolbar-glass-shadow-color),
+        inset 0 1px 0 var(--toolbar-glass-highlight-color),
+        0 0 0 1px var(--toolbar-glass-border-color);
+    --toolbar-border-bottom: 0;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --toolbar-glass-bg-color: rgb(34 34 38 / 0.58);
+        --toolbar-glass-border-color: rgb(255 255 255 / 0.2);
+        --toolbar-glass-shadow-color: rgb(0 0 0 / 0.42);
+    }
 }
 
 /* Telegram Mini App: browser-level actions are unavailable or unnecessary. */
@@ -28,23 +53,17 @@
     inset-inline-start: 0 !important;
 }
 
-/* Hide the layout elements that only separated the removed controls. */
+/* Match groups by their controls rather than a chain of anonymous siblings.
+   !important also overrides PDF.js responsive visibility rules. */
 #toolbarViewerLeft > .toolbarButtonSpacer,
-#editorModeSeparator + .toolbarHorizontalGroup.hiddenMediumView,
-#editorModeSeparator + .toolbarHorizontalGroup.hiddenMediumView + .verticalToolbarSeparator,
-#outerContainer #secondaryToolbar #secondaryToolbarButtonContainer > .visibleMediumView,
-#secondaryOpenFile + .visibleMediumView + .horizontalToolbarSeparator {
+#toolbarViewerRight > .toolbarHorizontalGroup:has(> #printButton),
+#toolbarViewerRight > .verticalToolbarSeparator:has(+ #secondaryToolbarToggle),
+#secondaryToolbarButtonContainer > .visibleMediumView:has(> #secondaryPrint),
+#secondaryToolbarButtonContainer > .horizontalToolbarSeparator:has(+ #presentationMode) {
     display: none !important;
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --toolbar-glass-bg-color: rgb(34 34 38 / 0.58);
-        --toolbar-glass-border-color: rgb(255 255 255 / 0.2);
-        --toolbar-glass-shadow-color: rgb(0 0 0 / 0.42);
-    }
-}
-
+/* Layout overrides: keep the document full-height behind the floating toolbar. */
 #mainContainer .toolbar {
     position: absolute;
     inset-block: auto var(--bottom-toolbar-offset);
@@ -59,25 +78,17 @@
     inset: 0;
 }
 
-#sidebarContent {
-    inset-block: 0;
-}
-
 #toolbarContainer {
     display: flex;
     width: fit-content;
     max-width: calc(100% - 2 * var(--bottom-toolbar-inline-margin));
     border-radius: var(--bottom-toolbar-radius);
     pointer-events: auto;
-    box-sizing: border-box;
     background-color: var(--toolbar-glass-bg-color);
-    -webkit-backdrop-filter: blur(var(--toolbar-glass-blur)) saturate(1.35);
-    backdrop-filter: blur(var(--toolbar-glass-blur)) saturate(1.35);
-    box-shadow:
-        0 12px 36px var(--toolbar-glass-shadow-color),
-        inset 0 1px 0 rgb(255 255 255 / 0.38),
-        0 0 0 1px var(--toolbar-glass-border-color);
-    border-bottom: 0;
+    -webkit-backdrop-filter:
+        blur(var(--toolbar-glass-blur)) saturate(var(--toolbar-glass-saturation));
+    backdrop-filter:
+        blur(var(--toolbar-glass-blur)) saturate(var(--toolbar-glass-saturation));
 }
 
 #toolbarContainer #toolbarViewer {
@@ -85,7 +96,7 @@
     max-width: 100%;
     min-width: 0;
     justify-content: center;
-    gap: 6px;
+    gap: var(--toolbar-controls-gap);
 }
 
 #toolbarContainer #toolbarViewer > * {
@@ -103,11 +114,11 @@
     border-bottom: 0;
 }
 
-.doorHanger,
-.doorHangerRight {
-    position: fixed !important;
-    top: auto !important;
-    bottom: calc(100% + 12px) !important;
+/* Scope menu overrides to the toolbar to beat PDF.js ID selectors without
+   !important. The backdrop filter anchors fixed menus to the toolbar. */
+#toolbarContainer :is(.doorHanger, .doorHangerRight) {
+    position: fixed;
+    inset-block: auto calc(100% + var(--toolbar-menu-gap));
 
     &::after,
     &::before {
@@ -115,25 +126,23 @@
     }
 }
 
-.doorHangerRight {
-    right: 0 !important;
-    left: auto !important;
+#toolbarContainer .doorHangerRight {
+    right: 0;
+    left: auto;
 }
 
-.doorHanger {
-    left: 50% !important;
-    transform: translateX(-50%) !important;
+#toolbarContainer .doorHanger {
+    left: 50%;
+    transform: translateX(-50%);
 }
 
 /* Preserve the default position above the toolbar, with a top screen inset. */
 #secondaryToolbar #secondaryToolbarButtonContainer {
-    --telegram-menu-top-gap: 12px;
-
     max-height: calc(
         100dvh - var(--telegram-content-safe-area-inset-top, 0px) -
-            var(--toolbar-height) - var(--bottom-toolbar-offset) - 38px -
-            var(--telegram-menu-top-gap)
-    ) !important;
+            var(--toolbar-height) - var(--bottom-toolbar-offset) -
+            var(--toolbar-menu-clearance) - var(--toolbar-menu-top-gap)
+    );
 }
 
 /* Narrow screens: let controls scroll horizontally inside the same panel. */
