@@ -33,7 +33,7 @@ services:
       - "127.0.0.1:${REDIS_PORT}:6379"
 
   migration:
-    image: kruvcraft/teleshelf:1.1.1
+    image: kruvcraft/teleshelf:1.1.2
     profiles:
       - bot
       - prod
@@ -49,7 +49,7 @@ services:
     profiles:
       - bot
       - prod
-    image: kruvcraft/teleshelf:1.1.1
+    image: kruvcraft/teleshelf:1.1.2
     restart: always
     depends_on:
       db:
