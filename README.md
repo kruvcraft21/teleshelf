@@ -43,6 +43,20 @@ The resulting directory must contain at least `static/pdfjs/web/viewer.html` and
 
 When upgrading PDF.js, update `PDFJS_VERSION` in the Dockerfile and the local development instructions here, then verify that a PDF opens correctly in Telegram Web Apps.
 
+### Reverse proxy and browser cache
+
+The PDF.js viewer runs in an iframe on the same origin as the reader. If NPMplus sets `X-Frame-Options: DENY`, the viewer cannot open; use `none` or `SAMEORIGIN` for the proxy host and any custom location serving `/pdfjs/`. The `none` setting removes this header. Keep the same setting when moving the service to another proxy host.
+
+When updating or moving a deployment while keeping the same domain, Telegram's Android WebView may reuse older PDF.js scripts cached at `/pdfjs/`. A symptom is that the viewer interface appears but the document never starts loading and the server receives no `/api/pdf/` request. The application container can serve the new PDF.js files while the WebView still runs an old `pdf.mjs`. Restarting the container does not clear the WebView cache.
+
+To make future visits revalidate PDF.js assets, configure an NPMplus custom location for `/pdfjs/` pointing to the same `app:8000` backend. Enter `app` without a path suffix in **Forward Hostname / IP / Path**, and add this directive in that location's custom Nginx configuration:
+
+```nginx
+more_set_headers 'Cache-Control: no-cache';
+```
+
+This changes the response header without changing the URL sent to FastAPI. Unchanged files can be reused after a `304 Not Modified` response. A client with an already fresh, cached response may not receive the new policy immediately; clearing its WebView cache or refreshing the affected scripts is needed in that case.
+
 ## Quick start with Docker
 
 1. Copy the environment template and replace every placeholder secret. Set `POSTGRES_HOST=db` and `REDIS_HOST=redis` for containers.
